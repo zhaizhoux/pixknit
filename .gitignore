@@ -1,0 +1,6 @@
+/pixknit
+*.exe
+*.test
+*.out
+coverage.txt
+.DS_Store
