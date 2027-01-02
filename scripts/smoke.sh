@@ -6,7 +6,7 @@ trap 'rm -rf "$TMPDIR_SMOKE"' EXIT
 
 go build -o "$TMPDIR_SMOKE/pixknit" ./cmd/pixknit
 
-"$TMPDIR_SMOKE/pixknit" version | grep -q "pixknit 0.1.0"
+"$TMPDIR_SMOKE/pixknit" version | grep -q "pixknit 0.2.0"
 "$TMPDIR_SMOKE/pixknit" plan --size 1060x530 | grep -q "1024x512"
 "$TMPDIR_SMOKE/pixknit" demo --html "$TMPDIR_SMOKE/demo.html" | grep -q "VS003"
 grep -q "<svg" "$TMPDIR_SMOKE/demo.html"

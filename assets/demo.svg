@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="pixknit vision token tile-boundary cliff optimization diagram">
+  <defs>
+    <linearGradient id="phdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#431407"/>
+    </linearGradient>
+    <linearGradient id="pglow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="920" height="430" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="920" height="38" rx="14" fill="url(#phdr)"/>
+  <rect x="0" y="24" width="920" height="14" fill="url(#phdr)"/>
+  <circle cx="22" cy="19" r="6" fill="#ef4444"/>
+  <circle cx="42" cy="19" r="6" fill="#f59e0b"/>
+  <circle cx="62" cy="19" r="6" fill="#10b981"/>
+  <text x="460" y="24" text-anchor="middle" fill="#fed7aa" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600">pixknit v0.2.0 — Vision Token &amp; 512px/768px Tile-Boundary Cliff Optimizer</text>
+  <rect x="0" y="38" width="920" height="2" fill="url(#pglow)" opacity="0.75"/>
+
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+    <!-- Left Card: OpenAI 1060x530 Tile Cliff -->
+    <rect x="24" y="58" width="424" height="290" rx="12" fill="#0f172a" stroke="#334155"/>
+    <text x="42" y="84" fill="#fbbf24" font-size="13" font-weight="700">OPENAI 512px TILE CLIFF (1060×530)</text>
+    <text x="42" y="103" fill="#94a3b8" font-size="11.5">Only +36px past 1024×512 -&gt; jumps 2 tiles -&gt; 6 tiles!</text>
+
+    <!-- 3x2 Tile grid illustration -->
+    <rect x="42" y="118" width="120" height="62" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="162" y="118" width="120" height="62" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="282" y="118" width="120" height="62" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="42" y="180" width="120" height="62" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="162" y="180" width="120" height="62" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="282" y="180" width="120" height="62" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <!-- Actual image overlay spilling by tiny sliver -->
+    <rect x="42" y="118" width="252" height="68" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+    <text x="162" y="153" text-anchor="middle" fill="#e0f2fe" font-size="11">Image 1060×530</text>
+    <text x="342" y="153" text-anchor="middle" fill="#fca5a5" font-size="10">WASTED</text>
+    <text x="222" y="216" text-anchor="middle" fill="#fca5a5" font-size="10.5">4 EXTRA BILLED TILES (+680 TOKENS)</text>
+
+    <text x="42" y="274" fill="#f87171" font-size="12.5" font-weight="700">Raw 1060×530  :  6 tiles = 1,105 tokens</text>
+    <text x="42" y="297" fill="#34d399" font-size="12.5" font-weight="700">Opt 1024×512  :  2 tiles =   425 tokens (-61.5%!)</text>
+    <text x="42" y="328" fill="#94a3b8" font-size="11.5">Same visual clarity · 2.6× cheaper vision bill</text>
+
+    <!-- Right Card: Gemini 800x800 Tile Cliff -->
+    <rect x="472" y="58" width="424" height="290" rx="12" fill="#0f172a" stroke="#334155"/>
+    <text x="490" y="84" fill="#38bdf8" font-size="13" font-weight="700">GEMINI 768px TILE CLIFF (800×800)</text>
+    <text x="490" y="103" fill="#94a3b8" font-size="11.5">Only +32px past 768×768 -&gt; jumps 1 tile -&gt; 4 tiles!</text>
+
+    <rect x="556" y="116" width="84" height="64" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+    <rect x="640" y="116" width="84" height="64" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="556" y="180" width="84" height="64" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="640" y="180" width="84" height="64" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="556" y="116" width="91" height="70" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="598" y="152" text-anchor="middle" fill="#a7f3d0" font-size="10.5">800×800</text>
+    <text x="682" y="152" text-anchor="middle" fill="#fca5a5" font-size="10">WASTE</text>
+    <text x="640" y="216" text-anchor="middle" fill="#fca5a5" font-size="10.5">3 EXTRA TILES (4× COST!)</text>
+
+    <text x="490" y="274" fill="#f87171" font-size="12.5" font-weight="700">Raw 800×800   :  4 tiles = 1,032 tokens</text>
+    <text x="490" y="297" fill="#34d399" font-size="12.5" font-weight="700">Opt 768×768   :  1 tile  =   258 tokens (-75.0%!)</text>
+    <text x="490" y="328" fill="#94a3b8" font-size="11.5">Also audits Claude 1568px/1.15MP/5MB &amp; 8:1 OCR caps</text>
+
+    <rect x="24" y="362" width="872" height="32" rx="8" fill="#172554" stroke="#38bdf8"/>
+    <text x="40" y="383" fill="#e0f2fe" font-size="12.5">Reads PNG/JPEG/GIF/WebP/BMP headers in O(header) memory · Zero external deps · CI &amp; SVG HTML Dashboard</text>
+    <text x="24" y="414" fill="#94a3b8" font-size="12.5">Install: <tspan fill="#38bdf8">brew install zhaizhoux/tap/pixknit</tspan>   ·   Live Drag-&amp;-Drop Calculator: <tspan fill="#fbbf24">zhaizhoux.github.io/pixknit</tspan></text>
+  </g>
+</svg>

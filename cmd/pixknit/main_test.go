@@ -12,7 +12,7 @@ import (
 
 func TestCLIBasicsAndPlan(t *testing.T) {
 	var out, errBuf bytes.Buffer
-	if code := run([]string{"version"}, &out, &errBuf); code != 0 || !strings.Contains(out.String(), "pixknit 0.1.0") {
+	if code := run([]string{"version"}, &out, &errBuf); code != 0 || !strings.Contains(out.String(), "pixknit 0.2.0") {
 		t.Fatalf("version failed: code=%d out=%q", code, out.String())
 	}
 	out.Reset()

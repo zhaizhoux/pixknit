@@ -1,10 +1,18 @@
 # pixknit
 
-**Zero-dependency multimodal vision token, tile-boundary cliff, and optimal-resize auditor for OpenAI, Anthropic Claude, and Google Gemini Vision APIs — reading image headers in `O(header)` memory.**
-
-[![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go)](https://go.dev/)
+[![CI](https://github.com/zhaizhoux/pixknit/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaizhoux/pixknit/actions/workflows/ci.yml)
+[![Live Playground](https://img.shields.io/badge/Live_Calculator-Tile_Cliff_Visualizer-fbbf24?style=flat&logo=googlechrome&logoColor=black)](https://zhaizhoux.github.io/pixknit/)
+[![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **Zero-dependency multimodal vision token, tile-boundary cliff, and optimal-resize auditor for OpenAI, Anthropic Claude, and Google Gemini Vision APIs — reading image headers in `O(header)` memory.**
+
+**[Try the Live Drag-&amp;-Drop Tile-Cliff Visualizer (100% Client-Side) &rarr;](https://zhaizhoux.github.io/pixknit/)** &nbsp;|&nbsp; [中文文档 (README_CN.md)](README_CN.md)
+
+<p align="center">
+  <img src="./assets/demo.svg" alt="pixknit diagram comparing 1060x530 OpenAI 512px tile cliff (-61.5%) and 800x800 Gemini 768px tile cliff (-75.0%)" width="100%"/>
+</p>
 
 ---
 
@@ -33,7 +41,10 @@ Sending raw screenshots, PDF renders, or 4K captures to vision LLMs silently bur
 ## Quick Start
 
 ```bash
-# Install with Go 1.22+
+# Homebrew (macOS / Linux — no Go toolchain required)
+brew install zhaizhoux/tap/pixknit
+
+# Or install with Go 1.22+ (prebuilt macOS/Linux/Windows binaries also in GitHub Releases)
 go install github.com/zhaizhoux/pixknit/cmd/pixknit@latest
 
 # Run offline demo (tile cliffs, 4K downscale waste, and clean viewport)
@@ -44,6 +55,16 @@ pixknit plan --size 1060x530
 
 # Audit a folder of screenshots/PDF renders in CI
 pixknit scan ./screenshots --provider all --fail-on high --format md
+```
+
+### GitHub Action (CI Vision Token & Tile-Cliff Gate)
+
+```yaml
+- uses: zhaizhoux/pixknit@v0.2.0
+  with:
+    target: ./screenshots
+    provider: all
+    fail-on: high
 ```
 
 ## Real Captured Output (`pixknit demo` & `pixknit plan`)

@@ -1,0 +1,29 @@
+{
+  "name": "pixknit",
+  "version": "0.2.0",
+  "description": "Zero-dependency multimodal vision token & tile-boundary cliff optimizer for OpenAI, Claude, and Gemini Vision APIs.",
+  "author": {
+    "name": "zhaizhoux",
+    "url": "https://github.com/zhaizhoux"
+  },
+  "homepage": "https://zhaizhoux.github.io/pixknit/",
+  "repository": "https://github.com/zhaizhoux/pixknit",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "claude-code",
+    "multimodal",
+    "vision-llm",
+    "token-optimization",
+    "cli"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "pixknit",
+    "shortDescription": "Stop paying +160%–300% extra vision tokens on 512px OpenAI & 768px Gemini tile cliffs — O(header) image auditor & optimal resize planner.",
+    "longDescription": "pixknit inspects PNG, JPEG, GIF, WebP, and BMP headers in microseconds without decoding pixel buffers to compute exact OpenAI, Anthropic Claude, and Google Gemini vision token bills, flag VS001–VS007 tile-boundary cliffs and provider caps, recommend exact tile-aligned target dimensions, and export zero-CDN SVG dashboards.",
+    "developerName": "zhaizhoux",
+    "category": "AI & Multimodal",
+    "composerIcon": "./assets/icon.svg"
+  }
+}

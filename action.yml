@@ -1,0 +1,77 @@
+name: "pixknit — Multimodal Vision Token & Tile-Cliff CI Gate"
+description: "Audit screenshot/dataset image folders against OpenAI, Claude & Gemini vision token cliffs and hard API caps (VS001–VS007)."
+author: "zhaizhoux"
+branding:
+  icon: "image"
+  color: "orange"
+
+inputs:
+  target:
+    description: "Image file or directory to scan (used when mode=scan)"
+    required: false
+    default: "."
+  provider:
+    description: "Provider filter: all, openai, anthropic, or gemini"
+    required: false
+    default: "all"
+  fail-on:
+    description: "Fail threshold: high, medium, low, or none"
+    required: false
+    default: "high"
+  format:
+    description: "Output format: table, json, or md"
+    required: false
+    default: "md"
+  mode:
+    description: "Execution mode: 'scan' (default) or 'demo'"
+    required: false
+    default: "scan"
+  version:
+    description: "pixknit release tag to download (e.g. v0.2.0)"
+    required: false
+    default: "v0.2.0"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download, verify SHA-256, and run pixknit
+      shell: bash
+      env:
+        PK_VERSION: ${{ inputs.version }}
+        PK_TARGET: ${{ inputs.target }}
+        PK_PROVIDER: ${{ inputs.provider }}
+        PK_FAIL_ON: ${{ inputs.fail-on }}
+        PK_FORMAT: ${{ inputs.format }}
+        PK_MODE: ${{ inputs.mode }}
+      run: |
+        set -euo pipefail
+        OS="linux"
+        case "${RUNNER_OS:-Linux}" in
+          macOS) OS="darwin" ;;
+          Linux) OS="linux" ;;
+          *) echo "::error::Unsupported runner OS: ${RUNNER_OS}"; exit 1 ;;
+        esac
+        ARCH="amd64"
+        case "${RUNNER_ARCH:-X64}" in
+          ARM64) ARCH="arm64" ;;
+          X64) ARCH="amd64" ;;
+          *) echo "::error::Unsupported runner ARCH: ${RUNNER_ARCH}"; exit 1 ;;
+        esac
+
+        TMPDIR="$(mktemp -d)"
+        trap 'rm -rf "$TMPDIR"' EXIT
+        ASSET="pixknit_${PK_VERSION}_${OS}_${ARCH}.tar.gz"
+        BASE="https://github.com/zhaizhoux/pixknit/releases/download/${PK_VERSION}"
+
+        curl -fsSL "${BASE}/${ASSET}" -o "${TMPDIR}/${ASSET}"
+        curl -fsSL "${BASE}/checksums.txt" -o "${TMPDIR}/checksums.txt"
+        (cd "$TMPDIR" && grep " ${ASSET}\$" checksums.txt | sha256sum -c -)
+        tar -xzf "${TMPDIR}/${ASSET}" -C "$TMPDIR" pixknit
+        chmod +x "${TMPDIR}/pixknit"
+
+        if [ "$PK_MODE" = "demo" ]; then
+          "${TMPDIR}/pixknit" demo
+          echo "### pixknit Action Demo: PASS" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        "${TMPDIR}/pixknit" scan "$PK_TARGET" --provider "$PK_PROVIDER" --format "$PK_FORMAT" --fail-on "$PK_FAIL_ON"

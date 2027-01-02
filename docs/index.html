@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>pixknit — Live Vision Token &amp; 512px/768px Tile-Boundary Cliff Calculator</title>
+  <meta name="description" content="Drag & drop any screenshot or enter WxH to visualize OpenAI 512px & Gemini 768px vision token tile cliffs, Anthropic 1568px/1.15MP caps, and exact optimal resize targets — 100% client-side."/>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #0f172a; --panel-2: #131d36; --border: #1e293b;
+      --text: #e2e8f0; --muted: #94a3b8; --amber: #fbbf24; --orange: #f97316;
+      --cyan: #38bdf8; --green: #34d399; --red: #f87171; --purple: #c084fc;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top left, #431407 0%, var(--bg) 52%); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(251,191,36,.15); color: var(--amber); border: 1px solid rgba(251,191,36,.4); }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--text); transition: .15s; }
+    .btn:hover { border-color: var(--amber); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #d97706, #ea580c); border-color: transparent; color: #fff; }
+    .card { background: rgba(15,23,42,.92); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 14.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--amber); }
+    .controls { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .controls { grid-template-columns: 1fr; } }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
+    .chip:hover, .chip.active { border-color: var(--amber); background: rgba(251,191,36,.15); color: #fff; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    input { width: 100%; background: #050914; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-family: var(--mono); font-size: 13px; }
+    .drop { border: 2px dashed #334155; border-radius: 12px; padding: 20px; text-align: center; background: #060b16; cursor: pointer; transition: .15s; }
+    .drop:hover, .drop.over { border-color: var(--amber); background: rgba(251,191,36,.07); }
+    .providers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 880px) { .providers { grid-template-columns: 1fr; } }
+    .pcard { background: rgba(15,23,42,.92); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .pname { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; margin-bottom: 6px; }
+    .ptok { font-size: 30px; font-weight: 800; font-family: var(--mono); line-height: 1.1; }
+    .pmeta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .save-pill { display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 700; }
+    .save-yes { background: rgba(52,211,153,.15); color: var(--green); border: 1px solid rgba(52,211,153,.4); }
+    .save-no { background: rgba(148,163,184,.12); color: var(--muted); border: 1px solid var(--border); }
+    .viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 840px) { .viz-grid { grid-template-columns: 1fr; } }
+    .svg-box { background: #050914; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .finding { padding: 11px 13px; border-radius: 10px; background: #050914; border: 1px solid var(--border); margin-bottom: 9px; font-family: var(--mono); font-size: 12px; }
+    .sev { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 6px; }
+    .HIGH { background: rgba(239,68,68,.24); color: var(--red); }
+    .MEDIUM { background: rgba(251,191,36,.2); color: var(--amber); }
+    .LOW { background: rgba(56,189,248,.18); color: var(--cyan); }
+    .install { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: rgba(15,23,42,.92); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+    code { font-family: var(--mono); color: var(--cyan); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1>pixknit Tile-Cliff Calculator</h1>
+        <span class="badge">v0.2.0 · 100% Client-Side</span>
+      </div>
+      <p class="sub">Stop paying +160%–300% extra vision tokens for 32px of tile overhang on OpenAI, Claude &amp; Gemini Vision APIs</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn" href="https://github.com/zhaizhoux/pixknit">GitHub Repo</a>
+      <a class="btn btn-primary" href="https://github.com/zhaizhoux/pixknit/releases/tag/v0.2.0">Download Binary</a>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>1. Pick a Cliff Preset, Enter Resolution, or Drop Any Local Image</h2>
+    <div class="presets">
+      <button class="chip active" onclick="setRes(1060,530,420,this)">OpenAI Cliff 1060×530 (+160%!)</button>
+      <button class="chip" onclick="setRes(800,800,180,this)">Gemini Cliff 800×800 (4× Cost!)</button>
+      <button class="chip" onclick="setRes(3840,2160,6200,this)">4K Capture 3840×2160</button>
+      <button class="chip" onclick="setRes(1280,11520,3100,this)">Full-Page Scroll 1280×11520</button>
+      <button class="chip" onclick="setRes(1024,512,140,this)">Clean Tile-Aligned 1024×512</button>
+    </div>
+    <div class="controls">
+      <div class="row3">
+        <div><label for="inW">Width (px)</label><input id="inW" type="number" min="1" max="25000" value="1060" oninput="recalc()"/></div>
+        <div><label for="inH">Height (px)</label><input id="inH" type="number" min="1" max="25000" value="530" oninput="recalc()"/></div>
+        <div><label for="inKB">File Size (KB)</label><input id="inKB" type="number" min="1" max="50000" value="420" oninput="recalc()"/></div>
+      </div>
+      <div id="dropZone" class="drop" onclick="document.getElementById('fileIn').click()">
+        <input id="fileIn" type="file" accept="image/*" style="display:none"/>
+        <div style="font-weight:700;font-size:13.5px;color:var(--amber);">Drop PNG / JPEG / WebP / GIF / BMP here</div>
+        <div id="dropInfo" style="font-size:12px;color:var(--muted);margin-top:4px;">Inspected 100% locally in your browser — 0 bytes uploaded</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="providers">
+    <div class="pcard">
+      <div class="pname" style="color:var(--amber)">OpenAI Vision (512px Tiles)</div>
+      <div class="ptok" id="oaTok">0 tok</div>
+      <div class="pmeta" id="oaMeta"></div>
+      <div id="oaSave"></div>
+    </div>
+    <div class="pcard">
+      <div class="pname" style="color:var(--purple)">Anthropic Claude (1568px / 1.15MP)</div>
+      <div class="ptok" id="clTok">0 tok</div>
+      <div class="pmeta" id="clMeta"></div>
+      <div id="clSave"></div>
+    </div>
+    <div class="pcard">
+      <div class="pname" style="color:var(--cyan)">Google Gemini (768px Tiles)</div>
+      <div class="ptok" id="gmTok">0 tok</div>
+      <div class="pmeta" id="gmMeta"></div>
+      <div id="gmSave"></div>
+    </div>
+  </div>
+
+  <div class="viz-grid">
+    <div class="card" style="margin-bottom:0">
+      <h2>OpenAI 512×512 Tile Grid Visualizer</h2>
+      <div class="svg-box" id="oaSvg"></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <h2>Gemini 768×768 Tile Grid Visualizer</h2>
+      <div class="svg-box" id="gmSvg"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Audit Findings (VS001–VS007)</h2>
+    <div id="findingsBox"></div>
+  </div>
+
+  <div class="install">
+    <div>
+      <div style="font-weight:700;font-size:14px;">Audit entire screenshot / dataset folders in CI in O(header) memory</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:3px;"><code id="cliCmd">brew install zhaizhoux/tap/pixknit &amp;&amp; pixknit plan --size 1060x530</code></div>
+    </div>
+    <button class="btn" onclick="copyCli(this)">Copy CLI Command</button>
+  </div>
+</div>
+
+<script>
+const ceilDiv = (a, b) => Math.ceil(a / b);
+
+function scaleOpenAI(w, h) {
+  let fw = w, fh = h;
+  if (fw > 2048 || fh > 2048) { const s = 2048 / Math.max(fw, fh); fw *= s; fh *= s; }
+  if (Math.min(fw, fh) > 768) { const s = 768 / Math.min(fw, fh); fw *= s; fh *= s; }
+  return [Math.max(1, Math.round(fw)), Math.max(1, Math.round(fh))];
+}
+
+function estimateOpenAI(w, h) {
+  const [sw, sh] = scaleOpenAI(w, h);
+  const cols = ceilDiv(sw, 512), rows = ceilDiv(sh, 512);
+  const tiles = cols * rows;
+  const tok = 85 + 170 * tiles;
+  let optW = sw, optH = sh, bestTok = tok;
+  if (cols > 1) {
+    const cw = (cols - 1) * 512;
+    if ((sw - cw) / sw <= 0.12) {
+      const ch = Math.max(1, Math.floor(sh * (cw / sw)));
+      const [csw, csh] = scaleOpenAI(cw, ch);
+      const ct = 85 + 170 * ceilDiv(csw, 512) * ceilDiv(csh, 512);
+      if (ct < bestTok) { bestTok = ct; optW = cw; optH = ch; }
+    }
+  }
+  if (rows > 1) {
+    const ch = (rows - 1) * 512;
+    if ((sh - ch) / sh <= 0.12) {
+      const cw = Math.max(1, Math.floor(sw * (ch / sh)));
+      const [csw, csh] = scaleOpenAI(cw, ch);
+      const ct = 85 + 170 * ceilDiv(csw, 512) * ceilDiv(csh, 512);
+      if (ct < bestTok) { bestTok = ct; optW = cw; optH = ch; }
+    }
+  }
+  return { sw, sh, cols, rows, tiles, tok, optW, optH, bestTok, saved: tok - bestTok, pct: tok ? ((tok - bestTok) / tok * 100) : 0, usd10k: tok * 10000 * 2.5 / 1e6 };
+}
+
+function estimateClaude(w, h) {
+  let fw = w, fh = h;
+  if (Math.max(fw, fh) > 1568) { const s = 1568 / Math.max(fw, fh); fw *= s; fh *= s; }
+  if (fw * fh > 1150000) { const s = Math.sqrt(1150000 / (fw * fh)); fw *= s; fh *= s; }
+  const sw = Math.max(1, Math.round(fw)), sh = Math.max(1, Math.round(fh));
+  const tok = Math.max(1, Math.ceil((sw * sh) / 750));
+  return { sw, sh, tok, usd10k: tok * 10000 * 3.0 / 1e6 };
+}
+
+function geminiTiles(w, h) {
+  if (w <= 384 && h <= 384) return { cols: 1, rows: 1, tiles: 1, tok: 258 };
+  const cols = ceilDiv(w, 768), rows = ceilDiv(h, 768);
+  return { cols, rows, tiles: cols * rows, tok: cols * rows * 258 };
+}
+
+function estimateGemini(w, h) {
+  let fw = w, fh = h;
+  if (Math.max(fw, fh) > 3072) { const s = 3072 / Math.max(fw, fh); fw *= s; fh *= s; }
+  const sw = Math.max(1, Math.round(fw)), sh = Math.max(1, Math.round(fh));
+  const g = geminiTiles(sw, sh);
+  let optW = sw, optH = sh, bestTok = g.tok;
+  if (g.cols > 1) {
+    const cw = (g.cols - 1) * 768;
+    if ((sw - cw) / sw <= 0.12) {
+      const ch = Math.max(1, Math.floor(sh * (cw / sw)));
+      const ct = geminiTiles(cw, ch).tok;
+      if (ct < bestTok) { bestTok = ct; optW = cw; optH = ch; }
+    }
+  }
+  if (g.rows > 1) {
+    const ch = (g.rows - 1) * 768;
+    if ((sh - ch) / sh <= 0.12) {
+      const cw = Math.max(1, Math.floor(sw * (ch / sh)));
+      const ct = geminiTiles(cw, ch).tok;
+      if (ct < bestTok) { bestTok = ct; optW = cw; optH = ch; }
+    }
+  }
+  return { sw, sh, ...g, optW, optH, bestTok, saved: g.tok - bestTok, pct: g.tok ? ((g.tok - bestTok) / g.tok * 100) : 0, usd10k: g.tok * 10000 * 1.25 / 1e6 };
+}
+
+function drawTileSvg(sw, sh, tilePx, cols, rows, accent) {
+  const gridW = cols * tilePx, gridH = rows * tilePx;
+  const maxBoxW = 420, maxBoxH = 220;
+  const scale = Math.min(maxBoxW / gridW, maxBoxH / gridH);
+  const vw = Math.round(gridW * scale), vh = Math.round(gridH * scale);
+  const imgW = Math.round(sw * scale), imgH = Math.round(sh * scale);
+  const ox = Math.round((460 - vw) / 2), oy = Math.round((245 - vh) / 2);
+
+  let rects = "";
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = ox + c * tilePx * scale;
+      const y = oy + r * tilePx * scale;
+      const tw = tilePx * scale, th = tilePx * scale;
+      const covX = Math.max(0, Math.min(sw, (c + 1) * tilePx) - c * tilePx) / tilePx;
+      const covY = Math.max(0, Math.min(sh, (r + 1) * tilePx) - r * tilePx) / tilePx;
+      const spill = covX < 0.22 || covY < 0.22;
+      const fill = spill ? "rgba(239,68,68,.24)" : "rgba(56,189,248,.14)";
+      const stroke = spill ? "#ef4444" : "#38bdf8";
+      const dash = spill ? ' stroke-dasharray="4 3"' : "";
+      rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"${dash}/>`;
+    }
+  }
+  const label = `${cols}×${rows} = ${cols*rows} tile(s) · scaled ${sw}×${sh} inside ${gridW}×${gridH}px grid`;
+  return `<svg viewBox="0 0 460 270" width="100%" style="max-height:270px">
+    ${rects}
+    <rect x="${ox}" y="${oy}" width="${imgW}" height="${imgH}" fill="none" stroke="${accent}" stroke-width="2.5"/>
+    <text x="230" y="262" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">${label}</text>
+  </svg>`;
+}
+
+function setRes(w, h, kb, el) {
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  if (el) el.classList.add("active");
+  document.getElementById("inW").value = w;
+  document.getElementById("inH").value = h;
+  document.getElementById("inKB").value = kb;
+  recalc();
+}
+
+function recalc() {
+  const w = Math.max(1, parseInt(document.getElementById("inW").value || "1060", 10));
+  const h = Math.max(1, parseInt(document.getElementById("inH").value || "530", 10));
+  const kb = Math.max(1, parseInt(document.getElementById("inKB").value || "420", 10));
+  const oa = estimateOpenAI(w, h);
+  const cl = estimateClaude(w, h);
+  const gm = estimateGemini(w, h);
+
+  document.getElementById("oaTok").textContent = `${oa.tok.toLocaleString()} tok`;
+  document.getElementById("oaMeta").textContent = `${oa.tiles} tile(s) (${oa.cols}×${oa.rows}) · scaled ${oa.sw}×${oa.sh} · $${oa.usd10k.toFixed(2)}/10k imgs`;
+  document.getElementById("oaSave").innerHTML = oa.saved > 0
+    ? `<span class="save-pill save-yes">Resize -> ${oa.optW}×${oa.optH} saves ${oa.saved} tok (-${oa.pct.toFixed(1)}%)!</span>`
+    : `<span class="save-pill save-no">Tile-aligned (no 512px overhang cliff)</span>`;
+
+  document.getElementById("clTok").textContent = `${cl.tok.toLocaleString()} tok`;
+  document.getElementById("clMeta").textContent = `scaled ${cl.sw}×${cl.sh} (${(cl.sw*cl.sh/1e6).toFixed(2)} MP) · $${cl.usd10k.toFixed(2)}/10k imgs`;
+  document.getElementById("clSave").innerHTML = (w > cl.sw * 1.2 || h > cl.sh * 1.2)
+    ? `<span class="save-pill save-yes">Pre-resize to ${cl.sw}×${cl.sh} to avoid silent server downscale</span>`
+    : `<span class="save-pill save-no">Within 1568px &amp; 1.15MP Anthropic sweet spot</span>`;
+
+  document.getElementById("gmTok").textContent = `${gm.tok.toLocaleString()} tok`;
+  document.getElementById("gmMeta").textContent = `${gm.tiles} tile(s) (${gm.cols}×${gm.rows}) · scaled ${gm.sw}×${gm.sh} · $${gm.usd10k.toFixed(2)}/10k imgs`;
+  document.getElementById("gmSave").innerHTML = gm.saved > 0
+    ? `<span class="save-pill save-yes">Resize -> ${gm.optW}×${gm.optH} saves ${gm.saved} tok (-${gm.pct.toFixed(1)}%)!</span>`
+    : `<span class="save-pill save-no">Tile-aligned (no 768px overhang cliff)</span>`;
+
+  document.getElementById("oaSvg").innerHTML = drawTileSvg(oa.sw, oa.sh, 512, oa.cols, oa.rows, "#fbbf24");
+  document.getElementById("gmSvg").innerHTML = drawTileSvg(gm.sw, gm.sh, 768, gm.cols, gm.rows, "#38bdf8");
+
+  const findings = [];
+  if (kb > 5120 || Math.max(w, h) > 8000) {
+    findings.push(["HIGH", "VS001", `Exceeds Anthropic 5MB / 8000px hard API limit (${w}×${h}, ${(kb/1024).toFixed(2)} MB). Pre-resize & compress to WebP/JPEG.`]);
+  }
+  const ar = Math.max(w, h) / Math.min(w, h);
+  if (ar > 8) {
+    findings.push(["HIGH", "VS002", `Extreme aspect ratio (${ar.toFixed(1)}:1 > 8:1). Server-side downscaling destroys OCR readability — slice into overlapping viewport tiles.`]);
+  }
+  if (oa.saved > 0 && oa.pct >= 20) {
+    findings.push(["MEDIUM", "VS003", `OpenAI 512px tile cliff: ${w}×${h} bills ${oa.tiles} tiles (${oa.tok} tok). Trimming to ${oa.optW}×${oa.optH} saves ${oa.saved} tok (-${oa.pct.toFixed(1)}%).`]);
+  }
+  if (gm.saved > 0 && gm.pct >= 20) {
+    findings.push(["MEDIUM", "VS003", `Gemini 768px tile cliff: ${w}×${h} bills ${gm.tiles} tiles (${gm.tok} tok). Trimming to ${gm.optW}×${gm.optH} saves ${gm.saved} tok (-${gm.pct.toFixed(1)}%).`]);
+  }
+  if (Math.max(w, h) > 2048 * 1.2) {
+    findings.push(["MEDIUM", "VS004", `Silent server-side downscaling waste: ${w}×${h} exceeds provider internal caps by >20%, wasting upload bandwidth and latency.`]);
+  }
+  if (Math.min(w, h) < 128) {
+    findings.push(["LOW", "VS006", `Short edge (${Math.min(w,h)}px < 128px) risks blurry OCR / chart extraction.`]);
+  }
+  if (w <= 512 && h <= 512) {
+    findings.push(["LOW", "VS007", `Compact <=512×512 image: OpenAI detail:"low" (85 tok) saves 66.7% vs detail:"high" (255 tok).`]);
+  }
+
+  document.getElementById("findingsBox").innerHTML = findings.length
+    ? findings.map(([sev, id, msg]) => `<div class="finding"><span class="sev ${sev}">${sev}</span><strong style="color:var(--amber)">${id}</strong> — ${msg}</div>`).join("")
+    : `<div class="finding" style="color:var(--green);border-color:rgba(52,211,153,.4)">✓ Optimal! Clean tile alignment and within all provider limits.</div>`;
+
+  document.getElementById("cliCmd").textContent = `brew install zhaizhoux/tap/pixknit && pixknit plan --size ${w}x${h}`;
+}
+
+function handleFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    document.getElementById("inW").value = img.naturalWidth;
+    document.getElementById("inH").value = img.naturalHeight;
+    document.getElementById("inKB").value = Math.max(1, Math.round(file.size / 1024));
+    document.getElementById("dropInfo").textContent = `Loaded ${file.name} (${img.naturalWidth}×${img.naturalHeight}, ${(file.size/1024).toFixed(1)} KB)`;
+    URL.revokeObjectURL(url);
+    recalc();
+  };
+  img.src = url;
+}
+
+const dz = document.getElementById("dropZone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("over"); handleFile(e.dataTransfer.files[0]); });
+document.getElementById("fileIn").addEventListener("change", e => handleFile(e.target.files[0]));
+
+function copyCli(btn) {
+  navigator.clipboard.writeText(document.getElementById("cliCmd").textContent);
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy CLI Command", 1400);
+}
+
+recalc();
+</script>
+</body>
+</html>

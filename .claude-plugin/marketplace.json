@@ -1,0 +1,15 @@
+{
+  "name": "pixknit",
+  "owner": {
+    "name": "zhaizhoux",
+    "url": "https://github.com/zhaizhoux"
+  },
+  "description": "Zero-dependency multimodal vision token & tile-boundary cliff optimizer for OpenAI, Claude & Gemini Vision APIs.",
+  "plugins": [
+    {
+      "name": "pixknit",
+      "source": "./",
+      "description": "Audit PNG/JPEG/GIF/WebP/BMP headers in O(header) memory to catch 512px OpenAI & 768px Gemini tile cliffs, 5MB/8000px caps, and OCR-destroying aspect ratios."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "pixknit",
+  "version": "0.2.0",
+  "description": "Zero-dependency multimodal vision token, 512px/768px tile-boundary cliff, and optimal-resize auditor for OpenAI, Anthropic Claude, and Google Gemini Vision APIs.",
+  "author": {
+    "name": "zhaizhoux",
+    "url": "https://github.com/zhaizhoux"
+  },
+  "homepage": "https://zhaizhoux.github.io/pixknit/",
+  "repository": "https://github.com/zhaizhoux/pixknit",
+  "license": "MIT",
+  "keywords": [
+    "multimodal",
+    "vision-llm",
+    "openai-vision",
+    "claude-vision",
+    "gemini-vision",
+    "token-optimization",
+    "tile-cliff"
+  ]
+}
